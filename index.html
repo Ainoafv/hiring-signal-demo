@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPC · Hiring-Signal Intelligence → Weekly Call List (Demo)</title>
+<style>
+  :root{
+    --ink:#0f172a; --accent:#1d4ed8; --accent2:#0369a1; --soft:#eff6ff;
+    --rule:#e2e8f0; --mute:#64748b; --bg:#f1f5f9;
+    --green:#166534; --green-bg:#dcfce7; --amber:#92400e; --amber-bg:#fef3c7;
+    --red:#991b1b; --red-bg:#fee2e2; --p1:#1d4ed8; --p2:#0891b2; --p3:#64748b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;background:var(--bg);color:#334155;line-height:1.5}
+  header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:22px 28px}
+  header h1{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  header p{font-size:13px;opacity:.85;margin-top:4px}
+  .badge-demo{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:#fbbf24;color:#78350f;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 20px 60px}
+  .guardrail{background:#fff;border:1px solid var(--green-bg);border-left:4px solid #22c55e;border-radius:8px;padding:12px 16px;margin:18px 0;font-size:13px;color:#14532d;display:flex;gap:10px;align-items:center}
+  .guardrail b{color:#166534}
+  h2{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+  .step-n{background:var(--accent);color:#fff;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+  .card{background:#fff;border:1px solid var(--rule);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#f8fafc;text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mute);border-bottom:1px solid var(--rule)}
+  td{padding:11px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  .prio{font-weight:700;padding:2px 9px;border-radius:999px;font-size:11px;color:#fff;white-space:nowrap}
+  .p1{background:var(--p1)} .p2{background:var(--p2)} .p3{background:var(--p3)}
+  .sig{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--accent);border:1px solid #bfdbfe}
+  .src{font-size:11px;color:var(--accent);text-decoration:none}
+  .src:hover{text-decoration:underline}
+  .score-bar{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;margin-top:4px;width:70px}
+  .score-fill{height:100%;background:linear-gradient(90deg,#1d4ed8,#0891b2)}
+  .warm{font-size:10px;font-weight:600;color:#166534;background:var(--green-bg);padding:1px 6px;border-radius:5px}
+  .cold{font-size:10px;font-weight:600;color:#475569;background:#f1f5f9;padding:1px 6px;border-radius:5px}
+  .angle{font-size:12px;color:#475569;font-style:italic}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:7px;font-weight:600;font-size:12px;padding:7px 12px;transition:.15s}
+  .btn-draft{background:var(--accent);color:#fff}
+  .btn-draft:hover{background:#1e40af}
+  .btn-draft.done{background:var(--green-bg);color:var(--green)}
+  .meta{font-size:11px;color:var(--mute);margin-top:2px}
+  .company{font-weight:700;color:var(--ink)}
+  /* scoring transparency */
+  .factors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+  .factor{background:#f8fafc;border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+  .factor .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
+  .factor .v{font-size:13px;font-weight:700;color:var(--ink);margin-top:3px}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.open{display:flex}
+  .modal{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .modal-h{padding:16px 20px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-start}
+  .modal-h h3{font-size:15px;color:var(--ink)}
+  .modal-b{padding:20px}
+  .scenario-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;background:#f1f5f9;color:#475569;border:1px solid var(--rule);cursor:pointer}
+  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .draft-box{background:#f8fafc;border:1px solid var(--rule);border-radius:10px;padding:16px;font-size:13px;white-space:pre-wrap;line-height:1.6;color:#1e293b;min-height:150px}
+  .queue-status{font-size:12px;font-weight:600;padding:8px 12px;border-radius:8px;margin:14px 0;text-align:center}
+  .qs-pending{background:var(--amber-bg);color:var(--amber)}
+  .qs-approved{background:var(--green-bg);color:var(--green)}
+  .qs-rejected{background:var(--red-bg);color:var(--red)}
+  .actions{display:flex;gap:8px;justify-content:flex-end}
+  .btn-approve{background:#16a34a;color:#fff}
+  .btn-edit{background:#f1f5f9;color:#334155;border:1px solid var(--rule)}
+  .btn-reject{background:#fff;color:var(--red);border:1px solid #fecaca}
+  .x{background:none;color:var(--mute);font-size:20px;padding:0;line-height:1}
+  .traceline{font-size:11px;color:var(--mute);margin-top:10px}
+  footer{text-align:center;font-size:11px;color:var(--mute);padding:20px}
+  .note-small{font-size:11px;color:var(--mute);padding:0 14px 12px}
+  @media(max-width:640px){.factors{grid-template-columns:1fr}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hiring-Signal Intelligence → Weekly Call List <span class="badge-demo">Interactive Demo</span></h1>
+  <p>Phoenix Pro Connect · built for Cynthia — the Phase&nbsp;1 workflow, shown end-to-end. Mock data, real logic.</p>
+</header>
+
+<div class="wrap">
+
+  <div class="guardrail">
+    <span style="font-size:18px">🔒</span>
+    <div><b>Nothing is auto-sent.</b> Every outreach message is drafted for your approval and every signal is traceable to its source. The system amplifies the team — it never speaks for it.</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <h2><span class="step-n">1</span> Raw signals detected this week</h2>
+  <p style="font-size:12px;color:var(--mute);margin-bottom:10px">Company-level signals pulled from public sources + Apollo/RocketReach enrichment. Each keeps a source link for verification before any outreach.</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>Company</th><th>Signal</th><th class="hide-sm">Detected</th><th class="hide-sm">Source</th><th>Territory</th></tr></thead>
+      <tbody id="signals"></tbody>
+    </table>
+  </div>
+
+  <!-- STEP 2 -->
+  <h2><span class="step-n">2</span> How each signal is scored <span style="font-size:11px;font-weight:500;text-transform:none;color:var(--mute)">— transparent, rules-based, tunable</span></h2>
+  <div class="card">
+    <div class="factors">
+      <div class="factor"><div class="k">Signal strength</div><div class="v">Open role &gt; funding &gt; PR</div></div>
+      <div class="factor"><div class="k">Recency</div><div class="v">Last 7–14 days ↑</div></div>
+      <div class="factor"><div class="k">Vertical fit</div><div class="v">Health · Tech · Fin ↑</div></div>
+      <div class="factor"><div class="k">Territory</div><div class="v">South Florida ↑</div></div>
+      <div class="factor"><div class="k">Relationship warmth</div><div class="v">Bullhorn contact ↑↑</div></div>
+      <div class="factor"><div class="k">Contactability</div><div class="v">Verified phone/email</div></div>
+    </div>
+    <div class="note-small">The LLM writes the <i>reason</i> and <i>outreach angle</i>; the <i>ranking</i> is deterministic so it's auditable and you can retune weights anytime.</div>
+  </div>
+
+  <!-- STEP 3 -->
+  <h2><span class="step-n">3</span> Weekly Call List <span style="font-size:11px;font-weight:500;text-transform:none;color:var(--mute)">— capped &amp; ranked, ready for Excel + Bullhorn</span></h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>#</th><th>Contact</th><th>Signal</th><th>Priority &amp; reason</th><th>Recommended angle</th><th></th></tr></thead>
+      <tbody id="calllist"></tbody>
+    </table>
+  </div>
+  <div class="note-small">De-dup built in: before adding to Bullhorn the workflow checks for an existing record/recent activity and updates rather than duplicates. Stale signals expire automatically.</div>
+
+</div>
+
+<!-- OUTREACH MODAL -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-h">
+      <div>
+        <h3 id="m-title">Draft outreach</h3>
+        <div class="meta" id="m-sub"></div>
+      </div>
+      <button class="x" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-b">
+      <div style="font-size:11px;color:var(--mute);margin-bottom:6px">Scenario (choose the angle):</div>
+      <div class="scenario-row" id="scenarios"></div>
+      <div class="draft-box" id="draft"></div>
+      <div class="traceline" id="trace"></div>
+      <div class="queue-status qs-pending" id="qstatus">⏳ In approval queue — waiting for your review</div>
+      <div class="actions">
+        <button class="btn-reject" onclick="setStatus('rejected')">Reject</button>
+        <button class="btn-edit" onclick="setStatus('edit')">Edit</button>
+        <button class="btn-approve" onclick="setStatus('approved')">Approve to send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Demo by Ainoa Figueroa Vidal · illustrative mock data · logic mirrors the proposed Phase&nbsp;1 build · Bullhorn stays the system of record</footer>
+
+<script>
+// ---- Mock signal + lead data (South Florida executive search) ----
+const leads = [
+  { id:1, company:"Meridian Health Partners", contact:"Karen Alvarez", title:"VP Human Resources",
+    signal:"Open role: Director of Nursing", sigType:"Open role", detected:"2 days ago",
+    source:"careers.meridianhealth.com", territory:"Miami, FL", vertical:"Healthcare",
+    warmth:"warm", warmthNote:"placed a candidate here in 2024", phone:"(305) •••-4471", email:"k.alvarez@•••",
+    score:96, prio:1, reason:"Active DoN req · in-territory · warm (prior placement 2024)",
+    angle:"Post-signal reconnect: reference the DoN opening + the 2024 placement" },
+  { id:2, company:"Coastal Capital Advisors", contact:"Daniel Reyes", title:"Managing Partner",
+    signal:"Funding: $40M growth round", sigType:"Funding", detected:"4 days ago",
+    source:"prnewswire.com", territory:"Fort Lauderdale, FL", vertical:"Finance",
+    warmth:"cold", warmthNote:"", phone:"(954) •••-2210", email:"dreyes@•••",
+    score:88, prio:1, reason:"Fresh funding → hiring wave likely · in-territory · finance vertical",
+    angle:"Cold outreach: congratulate on the round, offer finance-hiring support ahead of the scale-up" },
+  { id:3, company:"Sunbelt Logistics Tech", contact:"Priya Nair", title:"Chief Operating Officer",
+    signal:"Expansion: new Tampa office", sigType:"Expansion", detected:"6 days ago",
+    source:"bizjournals.com", territory:"Relocating into FL", vertical:"Tech",
+    warmth:"cold", warmthNote:"", phone:"(813) •••-9075", email:"p.nair@•••",
+    score:81, prio:2, reason:"Market entry into FL · tech vertical · multi-role need probable",
+    angle:"Cold outreach: welcome to the market, position PPC as local talent partner" },
+  { id:4, company:"Atlas Accounting Group", contact:"Michael Chen", title:"Firm Administrator",
+    signal:"Leadership change: new CFO announced", sigType:"Leadership", detected:"8 days ago",
+    source:"linkedin.com (public post)", territory:"Boca Raton, FL", vertical:"Accounting",
+    warmth:"warm", warmthNote:"referral partner since 2022", phone:"(561) •••-1188", email:"mchen@•••",
+    score:79, prio:2, reason:"New CFO often reshapes team · referral partner · in-territory",
+    angle:"Referral-partner touchpoint: congratulate, ask if the new CFO needs staffing support" },
+  { id:5, company:"BlueWave Medical Devices", contact:"Sofia Marín", title:"Talent Acquisition Lead",
+    signal:"Open role: Regulatory Affairs Mgr", sigType:"Open role", detected:"11 days ago",
+    source:"indeed.com", territory:"Miami, FL", vertical:"Healthcare",
+    warmth:"cold", warmthNote:"", phone:"(305) •••-6642", email:"smarin@•••",
+    score:72, prio:3, reason:"Niche req (regulatory) · in-territory · slightly older signal",
+    angle:"Cold outreach: specialist-search pitch for hard-to-fill regulatory roles" },
+];
+
+// ---- Render raw signals ----
+const sigTbody = document.getElementById('signals');
+leads.forEach(l=>{
+  sigTbody.innerHTML += `<tr>
+    <td><span class="company">${l.company}</span><div class="meta">${l.vertical}</div></td>
+    <td><span class="sig">${l.sigType}</span><div class="meta">${l.signal}</div></td>
+    <td class="hide-sm">${l.detected}</td>
+    <td class="hide-sm"><a class="src" href="#" onclick="return false">${l.source} ↗</a></td>
+    <td>${l.territory}</td>
+  </tr>`;
+});
+
+// ---- Render weekly call list (sorted by score) ----
+const listTbody = document.getElementById('calllist');
+[...leads].sort((a,b)=>b.score-a.score).forEach((l,i)=>{
+  const pc = l.prio===1?'p1':l.prio===2?'p2':'p3';
+  const warm = l.warmth==='warm'?`<span class="warm">WARM · ${l.warmthNote}</span>`:`<span class="cold">COLD</span>`;
+  listTbody.innerHTML += `<tr>
+    <td><strong>${i+1}</strong></td>
+    <td><span class="company">${l.contact}</span><div class="meta">${l.title} · ${l.company}</div>
+        <div class="meta">${l.phone} · ${l.email}</div>${warm}</td>
+    <td><span class="sig">${l.sigType}</span>
+        <div class="score-bar"><div class="score-fill" style="width:${l.score}%"></div></div>
+        <div class="meta">score ${l.score}</div></td>
+    <td><span class="prio ${pc}">P${l.prio}</span><div class="meta">${l.reason}</div></td>
+    <td class="angle">${l.angle}</td>
+    <td><button class="btn-draft" id="btn-${l.id}" onclick="openDraft(${l.id})">Draft outreach →</button></td>
+  </tr>`;
+});
+
+// ---- Outreach drafting (approval-gated) ----
+const scenarios = {
+  "Post-signal":   l=>`Hi ${l.contact.split(' ')[0]},\n\nI saw ${l.company} is hiring for a ${l.signal.replace(/^.*?:\s*/,'')} — congratulations on the growth.\n\nWe placed a strong candidate with your team back in 2024, and this looks like exactly the kind of search we do well. Would you be open to a quick call this week to see if we can help you move on it before the market does?\n\nBest,\nCynthia`,
+  "Cold":          l=>`Hi ${l.contact.split(' ')[0]},\n\nI lead executive search at Phoenix Pro Connect here in South Florida, focused on ${l.vertical.toLowerCase()} leadership roles.\n\nI noticed ${l.company}'s recent ${l.sigType.toLowerCase()} and wanted to introduce myself in case hiring is on the horizon. Happy to share how we work — no pressure at all.\n\nBest,\nCynthia`,
+  "Warm reconnect":l=>`Hi ${l.contact.split(' ')[0]},\n\nIt's been a little while! I saw the news about ${l.company} and thought of you.\n\nWe've had great results together before, and I'd love to catch up and hear what's ahead for your team this year. Free for a quick call?\n\nWarmly,\nCynthia`,
+  "Referral partner":l=>`Hi ${l.contact.split(' ')[0]},\n\nAlways good to stay in touch. I saw ${l.company}'s ${l.sigType.toLowerCase()} — exciting.\n\nIf any hiring needs come out of it, we'd be glad to help, and of course we keep sending good people your way too. Worth a quick catch-up?\n\nBest,\nCynthia`,
+};
+
+let current=null, currentScenario="Post-signal";
+function openDraft(id){
+  current = leads.find(l=>l.id===id);
+  currentScenario = current.warmth==='warm' ? (current.warmthNote.includes('referral')?'Referral partner':'Warm reconnect') : (current.sigType==='Open role'?'Post-signal':'Cold');
+  document.getElementById('m-title').textContent = `Draft outreach — ${current.contact}`;
+  document.getElementById('m-sub').textContent = `${current.title} · ${current.company}`;
+  const sc = document.getElementById('scenarios');
+  sc.innerHTML='';
+  Object.keys(scenarios).forEach(name=>{
+    sc.innerHTML += `<span class="chip ${name===currentScenario?'active':''}" onclick="pickScenario('${name}')">${name}</span>`;
+  });
+  renderDraft();
+  document.getElementById('trace').innerHTML = `🔗 Traceable to source: <a class="src" href="#" onclick="return false">${current.source}</a> · signal detected ${current.detected}`;
+  resetStatus();
+  document.getElementById('overlay').classList.add('open');
+}
+function pickScenario(name){
+  currentScenario=name;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.textContent===name));
+  renderDraft();
+}
+function renderDraft(){ document.getElementById('draft').textContent = scenarios[currentScenario](current); }
+function resetStatus(){
+  const q=document.getElementById('qstatus');
+  q.className='queue-status qs-pending';
+  q.textContent='⏳ In approval queue — waiting for your review';
+}
+function setStatus(s){
+  const q=document.getElementById('qstatus');
+  if(s==='approved'){ q.className='queue-status qs-approved'; q.textContent='✅ Approved by you — queued to send + logged to Bullhorn';
+    const b=document.getElementById('btn-'+current.id); b.textContent='✓ Approved'; b.classList.add('done'); }
+  else if(s==='rejected'){ q.className='queue-status qs-rejected'; q.textContent='✕ Rejected — nothing sent, signal kept for later'; }
+  else { q.className='queue-status qs-pending'; q.textContent='✎ Editing — you have full control of every word before it sends'; document.getElementById('draft').setAttribute('contenteditable','true'); document.getElementById('draft').focus(); }
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); document.getElementById('draft').setAttribute('contenteditable','false'); }
+document.getElementById('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') closeModal(); });
+</script>
+</body>
+</html>
